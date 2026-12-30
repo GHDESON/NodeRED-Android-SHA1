@@ -37,24 +37,24 @@ Er wird bei jedem Push auf den Branch `main` sowie manuell über **Actions → B
 
 Nach erfolgreichem Build:
 
-1. Den entsprechenden Workflow-Lauf unter **Actions** öffnen.
-2. Im Bereich **Artifacts** das Artefakt `NodeRED-Android` herunterladen.
-3. Das heruntergeladene ZIP entpacken. Darin befindet sich die Release-APK.
+1. Öffnen Sie den entsprechenden Workflow-Lauf unter **Actions**.
+2. Laden Sie im Bereich **Artifacts** das Artefakt `NodeRED-Android` herunter.
+3. Entpacken Sie das heruntergeladene ZIP. Darin befindet sich die Release-APK.
 
-Das Artefakt wird derzeit 14 Tage aufbewahrt. Danach kann jederzeit ein neuer Build gestartet werden.
+Das Artefakt wird derzeit 14 Tage aufbewahrt. Danach können Sie jederzeit einen neuen Build starten.
 
 ## Eigenen Build erstellen (Fork)
 
-Du kannst dieses Repository forken und eine eigene APK bauen.
+Sie können dieses Repository forken und eine eigene APK erstellen.
 
 Der vorhandene Workflow erstellt eine **signierte Release-APK**. Dafür benötigt er einen eigenen Android-Signaturschlüssel. Die Signatur-Secrets dieses Original-Repositories werden bei einem Fork nicht übernommen und dürfen auch nicht weitergegeben werden.
 
-Für einen eigenen signierten Build musst du daher in deinem Fork einen eigenen PKCS12-Keystore mit dem Alias `nodered-release` erstellen und die vom Workflow erwarteten GitHub-Actions-Secrets einrichten:
+Für einen eigenen signierten Build müssen Sie daher in Ihrem Fork einen eigenen PKCS12-Keystore mit dem Alias `nodered-release` erstellen und die vom Workflow erwarteten GitHub-Actions-Secrets einrichten:
 
 - `ANDROID_KEYSTORE_BASE64`: Base64-kodierte ZIP-Datei, die den Keystore unter dem Dateinamen `node-red-release.keystore` enthält.
 - `ANDROID_KEYSTORE_PASSWORD`: Passwort des Keystores.
 
-Alternativ kannst du den Workflow in deinem Fork so anpassen, dass er ohne Signaturschlüssel eine Debug-APK erstellt. Eine mit einem eigenen Schlüssel signierte APK kann eine bereits installierte App mit einer anderen Signatur nicht als reguläres Update ersetzen.
+Alternativ können Sie den Workflow in Ihrem Fork so anpassen, dass er ohne Signaturschlüssel eine Debug-APK erstellt. Eine mit einem eigenen Schlüssel signierte APK kann eine bereits installierte App mit einer anderen Signatur nicht als reguläres Update ersetzen.
 
 ## Hinweise zum Netzwerk und zur Sicherheit
 
