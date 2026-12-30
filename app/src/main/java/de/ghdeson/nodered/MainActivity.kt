@@ -2,6 +2,7 @@ package de.ghdeson.nodered
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
@@ -28,7 +29,7 @@ class MainActivity : Activity() {
 
     private val retryRunnable = Runnable {
         retryScheduled = false
-        if (::webView.isInitialized) webView.reload()
+        if (::webView.isInitialized && !isFinishing) webView.reload()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -86,7 +87,7 @@ class MainActivity : Activity() {
     }
 
     private fun scheduleRetry() {
-        if (!retryScheduled) {
+        if (!retryScheduled && !isFinishing) {
             retryScheduled = true
             handler.postDelayed(retryRunnable, RETRY_DELAY_MS)
         }
@@ -115,11 +116,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        webView.saveState(outState)
+        if (::webView.isInitialized) webView.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 }
