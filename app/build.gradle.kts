@@ -23,6 +23,7 @@ android {
                 ?: error("ANDROID_KEYSTORE_PASSWORD is not configured")
 
             storeFile = file(keystorePath)
+            storeType = "PKCS12"
             storePassword = storePasswordValue
             // PKCS12 keystores use the store password for the private key as well.
             keyPassword = storePasswordValue
