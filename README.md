@@ -1,26 +1,67 @@
 # NodeRED Android
 
-A small Android WebView wrapper for a Node-RED classic Dashboard running on your local network.
+Ein schlanker Android-WebView-Wrapper für ein klassisches Node-RED Dashboard im lokalen Netzwerk.
 
-## Default URL
+Die App öffnet das Dashboard direkt auf dem Android-Gerät. Sie ist für den Einsatz im eigenen lokalen Netzwerk gedacht.
 
-`http://node-red.fritz.box:1880/ui`
+## Aktuelle Version
 
-Change it in `app/src/main/java/de/ghdeson/nodered/MainActivity.kt`.
+**Version 1.3** (versionCode 4)
 
-## Version 1.1
+- Android-WebView für das klassische Node-RED Dashboard
+- Verbindungswiederholung nach einem Fehler beim Laden der Hauptseite
+- Manuelles Neuladen durch Antippen der Verbindungsanzeige
+- Start nach dem Geräte-Neustart (abhängig von den Autostart- und Akku-Einstellungen des Geräteherstellers)
+- Mindestversion: Android 6.0 (API 23)
+- Zielversion: Android 15 (API 35)
 
-- Automatically retries the dashboard connection every 5 seconds after a main-frame connection error.
-- Offers immediate manual reload by tapping the connection message.
-- Requests launch after device boot. Android manufacturer settings may still need to allow background/auto start.
-- Targets Android API 35 to avoid the legacy-target warning. Play Protect can still display other warnings for sideloaded or unsigned debug builds.
+## Dashboard-Adresse
 
-## Build an APK
+Standardmäßig wird folgende Adresse geöffnet:
 
-Every push to `main` starts the GitHub Actions workflow **Build Android APK**. When it completes, download the debug APK from the workflow run's **Artifacts** section.
+```
+http://node-red.fritz.box:1880/ui
+```
 
-The app needs local network access and uses cleartext HTTP for typical local Node-RED installations. Do not expose the dashboard publicly without suitable authentication and network protections.
+Die Adresse kann in dieser Datei geändert werden:
 
-## Local build
+`app/src/main/java/de/ghdeson/nodered/MainActivity.kt`
 
-Requires JDK 17, Gradle 8.9 and Android SDK platform 35. Run `gradle assembleDebug`.
+## APK mit GitHub Actions erstellen
+
+Der Workflow **Build signed Android APK** befindet sich unter:
+
+`.github/workflows/build-apk.yml`
+
+Er wird bei jedem Push auf den Branch `main` sowie manuell über **Actions → Build signed Android APK → Run workflow** gestartet.
+
+Nach erfolgreichem Build:
+
+1. Den entsprechenden Workflow-Lauf unter **Actions** öffnen.
+2. Im Bereich **Artifacts** das Artefakt `NodeRED-Android` herunterladen.
+3. Das heruntergeladene ZIP entpacken. Darin befindet sich die Release-APK.
+
+Das Artefakt wird derzeit 14 Tage aufbewahrt. Danach kann jederzeit ein neuer Build gestartet werden.
+
+## Eigenen Build erstellen (Fork)
+
+Du kannst dieses Repository forken und eine eigene APK bauen.
+
+Der vorhandene Workflow erstellt eine **signierte Release-APK**. Dafür benötigt er einen eigenen Android-Signaturschlüssel. Die Signatur-Secrets dieses Original-Repositories werden bei einem Fork nicht übernommen und dürfen auch nicht weitergegeben werden.
+
+Für einen eigenen signierten Build musst du daher in deinem Fork einen eigenen PKCS12-Keystore mit dem Alias `nodered-release` erstellen und die vom Workflow erwarteten GitHub-Actions-Secrets einrichten:
+
+- `ANDROID_KEYSTORE_BASE64`: Base64-kodierte ZIP-Datei, die den Keystore unter dem Dateinamen `node-red-release.keystore` enthält.
+- `ANDROID_KEYSTORE_PASSWORD`: Passwort des Keystores.
+
+Alternativ kannst du den Workflow in deinem Fork so anpassen, dass er ohne Signaturschlüssel eine Debug-APK erstellt. Eine mit einem eigenen Schlüssel signierte APK kann eine bereits installierte App mit einer anderen Signatur nicht als reguläres Update ersetzen.
+
+## Hinweise zum Netzwerk und zur Sicherheit
+
+Die App verwendet für typische lokale Node-RED-Installationen unverschlüsseltes HTTP (Cleartext HTTP). Das ist für ein vertrauenswürdiges lokales Netzwerk vorgesehen.
+
+Das Dashboard sollte nicht ohne geeignete Authentifizierung und Netzwerkschutz öffentlich aus dem Internet erreichbar gemacht werden.
+
+## Technische Voraussetzungen
+
+Der GitHub-Actions-Workflow richtet die Build-Umgebung automatisch ein (JDK 17 und Gradle 9.9.4). Ein lokales Android-Studio-Setup ist für den regulären Build über GitHub Actions nicht erforderlich.
