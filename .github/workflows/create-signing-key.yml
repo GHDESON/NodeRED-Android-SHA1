@@ -1,0 +1,38 @@
+name: Create Android signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate encrypted Android signing keystore
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$STORE_PASSWORD"
+          test -n "$KEY_PASSWORD"
+          keytool -genkeypair \
+            -keystore node-red-release.keystore \
+            -storetype PKCS12 \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias nodered-release \
+            -keyalg RSA \
+            -keysize 3072 \
+            -validity 10000 \
+            -dname "CN=NodeRED Android, OU=App Signing, O=GHDESON, C=DE" \
+            -noprompt
+      - name: Upload encrypted keystore for secure handoff
+        uses: actions/upload-artifact@v7
+        with:
+          name: NodeRED-signing-keystore
+          path: node-red-release.keystore
+          if-no-files-found: error
+          retention-days: 1
