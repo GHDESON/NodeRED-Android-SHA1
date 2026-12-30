@@ -11,8 +11,29 @@ android {
         applicationId = "de.ghdeson.nodered"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+                ?: error("ANDROID_KEYSTORE_PATH is not configured")
+            val storePasswordValue = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                ?: error("ANDROID_KEYSTORE_PASSWORD is not configured")
+
+            storeFile = file(keystorePath)
+            storePassword = storePasswordValue
+            // PKCS12 keystores use the store password for the private key as well.
+            keyPassword = storePasswordValue
+            keyAlias = "nodered-release"
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     compileOptions {
